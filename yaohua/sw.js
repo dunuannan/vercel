@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yaohua-quiz-v3';
+const CACHE_NAME = 'yaohua-quiz-v4';
 const CORE_ASSETS = [
   '/yaohua/',
   '/yaohua/index.html',
@@ -33,6 +33,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/yaohua' || url.pathname === '/yaohua/') {
     event.respondWith(
