@@ -1,5 +1,11 @@
-const CACHE_NAME = 'tj-zk-quiz-v1';
-const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.svg', './icon-512.svg'];
+const CACHE_NAME = 'yaohua-quiz-v2';
+const CORE_ASSETS = [
+  '/yaohua/',
+  '/yaohua/index.html',
+  '/yaohua/manifest.webmanifest',
+  '/yaohua/icon-192.svg',
+  '/yaohua/icon-512.svg',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -28,8 +34,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigation so pushed question banks update immediately when online
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/yaohua' || url.pathname === '/yaohua/') {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -37,12 +42,11 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+        .catch(() => caches.match(req).then((r) => r || caches.match('/yaohua/index.html')))
     );
     return;
   }
 
-  // Cache-first for hashed static assets
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
