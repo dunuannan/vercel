@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yaohua-quiz-v2';
+const CACHE_NAME = 'yaohua-quiz-v3';
 const CORE_ASSETS = [
   '/yaohua/',
   '/yaohua/index.html',
