@@ -5,122 +5,896 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>采购工作全流程垂直时间轴</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-muted: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-subtle: #e2e8f0;
+            --border-strong: #cbd5e1;
+
+            --brand: #1e40af;
+            --brand-light: #2563eb;
+            --brand-soft: #eff6ff;
+
+            --dept-color: #2563eb;
+            --dept-soft: #eff6ff;
+            --dept-border: #bfdbfe;
+            --dept-text: #1d4ed8;
+
+            --asset-color: #ea580c;
+            --asset-soft: #fff7ed;
+            --asset-border: #fed7aa;
+            --asset-text: #c2410c;
+
+            --budget-color: #16a34a;
+            --budget-soft: #f0fdf4;
+            --budget-border: #bbf7d0;
+            --budget-text: #15803d;
+
+            --amber-bg: #fffbeb;
+            --amber-border: #fcd34d;
+            --amber-accent: #f59e0b;
+            --amber-text: #92400e;
+
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --danger-text: #b91c1c;
+
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.1), 0 4px 10px rgba(15, 23, 42, 0.05);
+            --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
 
         body {
-            font-family: 'Noto Sans SC', sans-serif;
-        }
-
-        .home-btn {
-            position: fixed;
-            top: 80px;
-            left: 20px;
-            z-index: 999;
-            background: white;
-            border: 1px solid #e2e8f0;
-            color: #1a5f7a;
-            padding: 8px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 500;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .home-btn:hover {
-            background: #1a5f7a;
-            color: white;
-            transform: translateY(-2px);
+            font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.08), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(234, 88, 12, 0.06), transparent 32%),
+                linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
         }
 
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
+            height: 8px;
         }
 
         ::-webkit-scrollbar-track {
-            background: #f1f1f1;
+            background: #e2e8f0;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
+            background: #94a3b8;
+            border-radius: 999px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+            background: #64748b;
+        }
+
+        /* Sticky Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .header-inner {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .home-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
+            color: #1a5f7a;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: var(--shadow-xs);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .home-btn:hover {
+            background: #1a5f7a;
+            border-color: #1a5f7a;
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(26, 95, 122, 0.22);
+        }
+
+        .home-btn svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        .header-divider {
+            width: 1px;
+            height: 28px;
+            background: var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .title-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+            flex-shrink: 0;
+        }
+
+        .title-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .site-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+        }
+
+        .site-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Interactive Role Filter Legend */
+        .role-legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .legend-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-right: 2px;
+        }
+
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            font-family: inherit;
+        }
+
+        .role-pill:hover {
+            border-color: var(--border-strong);
+            background: var(--bg-muted);
+            transform: translateY(-1px);
+        }
+
+        .role-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .role-pill[data-role="dept"] .role-dot { background: var(--dept-color); }
+        .role-pill[data-role="asset"] .role-dot { background: var(--asset-color); }
+        .role-pill[data-role="budget"] .role-dot { background: var(--budget-color); }
+
+        .role-pill.active[data-role="dept"] {
+            background: var(--dept-soft);
+            border-color: var(--dept-color);
+            color: var(--dept-text);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .role-pill.active[data-role="asset"] {
+            background: var(--asset-soft);
+            border-color: var(--asset-color);
+            color: var(--asset-text);
+            box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
+        }
+
+        .role-pill.active[data-role="budget"] {
+            background: var(--budget-soft);
+            border-color: var(--budget-color);
+            color: var(--budget-text);
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+        }
+
+        .role-count {
+            font-size: 11px;
+            font-weight: 500;
+            opacity: 0.72;
+        }
+
+        /* Main Timeline Area */
+        .main-container {
+            max-width: 1020px;
+            margin: 0 auto;
+            padding: 40px 24px 56px;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 12px 0;
+        }
+
+        /* Center Gradient Spine */
+        .timeline-spine {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            border-radius: 999px;
+            background: linear-gradient(
+                180deg,
+                rgba(37, 99, 235, 0.32) 0%,
+                rgba(37, 99, 235, 0.24) 32%,
+                rgba(234, 88, 12, 0.28) 65%,
+                rgba(22, 163, 74, 0.35) 100%
+            );
+        }
+
+        /* Timeline Row */
+        .timeline-item {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            transition: opacity 0.3s ease, filter 0.3s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-item.is-left {
+            flex-direction: row-reverse;
+        }
+
+        /* Scroll Reveal */
+        .timeline-item.reveal-pending {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+
+        .timeline-item.reveal-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Role Filter Dimming */
+        .timeline.has-filter .timeline-item.is-dimmed {
+            opacity: 0.24;
+            filter: grayscale(40%);
+        }
+
+        .timeline.has-filter .timeline-item.is-highlighted .step-card {
+            box-shadow: var(--shadow-md);
+        }
+
+        .timeline-spacer {
+            width: calc(50% - 34px);
+        }
+
+        /* Center Step Node */
+        .step-node {
+            position: absolute;
+            left: 50%;
+            top: 20px;
+            transform: translateX(-50%);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            z-index: 10;
+            border: 3px solid #f1f5f9;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .timeline-item:hover .step-node {
+            transform: translateX(-50%) scale(1.1);
+        }
+
+        .role-dept .step-node {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+        }
+
+        .role-asset .step-node {
+            background: linear-gradient(135deg, #ea580c, #f97316);
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.32);
+        }
+
+        .role-budget .step-node {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.32);
+        }
+
+        /* Step Card */
+        .step-card {
+            position: relative;
+            width: calc(50% - 34px);
+            background: var(--bg-surface);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-left-width: 4px;
+            padding: 20px 22px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .step-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .role-dept .step-card { border-left-color: var(--dept-color); }
+        .role-asset .step-card { border-left-color: var(--asset-color); }
+        .role-budget .step-card { border-left-color: var(--budget-color); }
+
+        /* Connector Pointer on Desktop */
+        .timeline-item.is-right .step-card::before,
+        .timeline-item.is-left .step-card::before {
+            content: "";
+            position: absolute;
+            top: 32px;
+            width: 12px;
+            height: 12px;
+            background: var(--bg-surface);
+            transform: rotate(45deg);
+            z-index: 1;
+        }
+
+        .timeline-item.is-right .step-card::before {
+            left: -8px;
+            border-left: 1px solid rgba(226, 232, 240, 0.9);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+            display: none;
+        }
+
+        .timeline-item.is-left .step-card::before {
+            right: -7px;
+            border-top: 1px solid rgba(226, 232, 240, 0.9);
+            border-right: 1px solid rgba(226, 232, 240, 0.9);
+        }
+
+        /* Card Top Bar */
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .card-title-wrap {
+            min-width: 0;
+        }
+
+        .role-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+
+        .role-dept .role-tag {
+            background: var(--dept-soft);
+            color: var(--dept-text);
+        }
+
+        .role-asset .role-tag {
+            background: var(--asset-soft);
+            color: var(--asset-text);
+        }
+
+        .role-budget .role-tag {
+            background: var(--budget-soft);
+            color: var(--budget-text);
+        }
+
+        .step-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.35;
+        }
+
+        .duration-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .role-dept .duration-badge {
+            background: var(--dept-soft);
+            color: var(--dept-text);
+            border: 1px solid var(--dept-border);
+        }
+
+        .role-asset .duration-badge {
+            background: var(--asset-soft);
+            color: var(--asset-text);
+            border: 1px solid var(--asset-border);
+        }
+
+        .role-budget .duration-badge {
+            background: var(--budget-soft);
+            color: var(--budget-text);
+            border: 1px solid var(--budget-border);
+        }
+
+        /* Card Content Elements */
+        .meta-line {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .meta-line:last-child {
+            margin-bottom: 0;
+        }
+
+        .meta-icon {
+            width: 15px;
+            height: 15px;
+            color: #94a3b8;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .doc-link {
+            color: var(--brand-light);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(37, 99, 235, 0.55);
+            padding-bottom: 1px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .doc-link:hover {
+            color: var(--brand);
+            background: var(--brand-soft);
+            border-bottom-style: solid;
+            border-bottom-color: var(--brand);
+            border-radius: 3px;
+        }
+
+        .inline-alert {
+            color: #dc2626;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .note-box {
+            margin-top: 10px;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-muted);
+            border: 1px solid #edf2f7;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .warn-box {
+            margin-top: 10px;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--amber-bg);
+            border: 1px solid #fde68a;
+            font-size: 12.5px;
+            color: #b45309;
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            line-height: 1.55;
+        }
+
+        .warn-box svg {
+            width: 15px;
+            height: 15px;
+            color: var(--amber-accent);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* SME Tip Box (Step 01) */
+        .sme-tip {
+            margin-top: 14px;
+            padding: 13px 14px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #fffbeb 0%, #fef9e7 100%);
+            border: 1px solid #fde68a;
+            border-left: 4px solid var(--amber-accent);
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.08);
+        }
+
+        .sme-tip-head {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--amber-text);
+        }
+
+        .sme-tip-head svg {
+            width: 15px;
+            height: 15px;
+            color: var(--amber-accent);
+            flex-shrink: 0;
+        }
+
+        .sme-tip-list {
+            font-size: 12px;
+            color: var(--amber-text);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            line-height: 1.55;
+        }
+
+        .sme-em-red {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        .sme-highlight {
+            background: #fde68a;
+            color: #78350f;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .sme-danger {
+            margin-top: 9px;
+            padding: 8px 10px;
+            border-radius: 7px;
+            background: #ffffff;
+            border: 1px solid var(--danger-border);
+            color: #dc2626;
+            font-size: 11.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            line-height: 1.5;
+        }
+
+        .sme-danger svg {
+            width: 14px;
+            height: 14px;
+            color: #ef4444;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .sme-link-row {
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .sme-ext-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11.5px;
+            color: var(--brand-light);
+            text-decoration: underline;
+            transition: color 0.18s;
+        }
+
+        .sme-ext-link:hover {
+            color: var(--brand);
+        }
+
+        .sme-ext-link svg {
+            width: 11px;
+            height: 11px;
+        }
+
+        /* Split Badges (Step 03 & Step 10) */
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .chip {
+            flex: 1 1 auto;
+            text-align: center;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .chip-indigo {
+            background: #eef2ff;
+            color: #4338ca;
+            border: 1px solid #c7d2fe;
+        }
+
+        .chip-red {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .chip-slate {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Contract Compliance CTA Button (Step 12) */
+        .contract-tip-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #fca5a5;
+            background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+            color: #b91c1c;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.55;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .contract-tip-btn:hover {
+            transform: translateY(-1px);
+            border-color: #f87171;
+            background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+            box-shadow: 0 6px 14px rgba(220, 38, 38, 0.14);
+        }
+
+        .contract-tip-btn svg {
+            width: 16px;
+            height: 16px;
+            color: #dc2626;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .end-tag {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        .site-footer {
+            text-align: center;
+            padding: 24px 16px 36px;
+            color: #94a3b8;
+            font-size: 13px;
         }
 
         /* Modal Styles */
         .modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.6);
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
             z-index: 1000;
             display: none;
             justify-content: center;
             align-items: center;
-            backdrop-filter: blur(4px);
+            padding: 16px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
         }
 
         .modal-overlay.active {
             display: flex;
+            animation: modalFadeIn 0.2s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
         .modal-container {
-            background: white;
-            width: 90%;
-            max-width: 1000px;
-            height: 85vh;
-            border-radius: 12px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            background: var(--bg-surface);
+            width: 100%;
+            max-width: 1060px;
+            height: 88vh;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            animation: modalSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 16px 20px;
-            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
-            color: white;
+            gap: 12px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ffffff;
+            flex-wrap: wrap;
         }
 
         .modal-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: 0.01em;
+        }
+
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .modal-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            font-size: 13px;
             font-weight: 600;
-            font-size: 1.1rem;
+            text-decoration: none;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+
+        .modal-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .modal-btn svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
         }
 
         .modal-close {
-            background: rgba(255, 255, 255, 0.2);
-            border: none;
-            color: white;
-            width: 32px;
-            height: 32px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            width: 34px;
+            height: 34px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 18px;
-            display: flex;
+            font-size: 16px;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.2s;
+            transition: background 0.18s ease;
         }
 
         .modal-close:hover {
-            background: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.32);
         }
 
         .download-tip {
@@ -131,15 +905,25 @@
             background: #eff6ff;
             border-bottom: 1px solid #bfdbfe;
             color: #1e40af;
-            font-size: 14px;
+            font-size: 13.5px;
         }
 
         .download-tip.active {
             display: flex;
         }
 
-        .download-tip-icon {
-            color: #2563eb;
+        .download-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #bfdbfe;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
         .download-tip-content {
@@ -148,7 +932,8 @@
         }
 
         .download-tip-text {
-            line-height: 1.5;
+            line-height: 1.45;
+            font-weight: 500;
         }
 
         .download-tip-track {
@@ -172,393 +957,502 @@
         }
 
         @keyframes download-progress {
-            0% {
-                left: -40%;
-            }
-
-            100% {
-                left: 100%;
-            }
+            0% { left: -40%; }
+            100% { left: 100%; }
         }
 
         .modal-body {
             flex: 1;
             overflow: hidden;
+            background: #eef2f6;
         }
 
         .modal-body iframe {
             width: 100%;
             height: 100%;
             border: none;
+            display: block;
         }
 
-        /* Link Styles */
-        .doc-link {
-            color: #2563eb;
-            text-decoration: underline;
-            cursor: pointer;
-            transition: color 0.2s;
+        /* Responsive Layout */
+        @media (max-width: 768px) {
+            .header-inner {
+                padding: 12px 16px;
+                gap: 12px;
+            }
+
+            .header-divider,
+            .legend-hint {
+                display: none;
+            }
+
+            .role-legend {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .main-container {
+                padding: 28px 16px 40px;
+            }
+
+            .timeline-spine {
+                left: 19px;
+                transform: none;
+            }
+
+            .timeline-item,
+            .timeline-item.is-left {
+                flex-direction: row;
+                justify-content: flex-start;
+                margin-bottom: 22px;
+            }
+
+            .timeline-spacer {
+                display: none;
+            }
+
+            .step-node {
+                left: 0;
+                transform: none;
+                top: 18px;
+                width: 38px;
+                height: 38px;
+            }
+
+            .timeline-item:hover .step-node {
+                transform: scale(1.06);
+            }
+
+            .step-card {
+                width: calc(100% - 54px);
+                margin-left: 54px;
+                padding: 16px 18px;
+            }
+
+            .timeline-item.is-left .step-card::before,
+            .timeline-item.is-right .step-card::before {
+                display: none;
+            }
+
+            .modal-overlay {
+                padding: 8px;
+            }
+
+            .modal-container {
+                height: 92vh;
+                border-radius: 14px;
+            }
+
+            .modal-header {
+                padding: 12px 14px;
+            }
+
+            .modal-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
         }
 
-        .doc-link:hover {
-            color: #1d4ed8;
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            .timeline-item,
+            .step-card,
+            .step-node,
+            .modal-overlay,
+            .modal-container {
+                transition: none !important;
+                animation: none !important;
+            }
         }
     </style>
 </head>
 
-<body class="bg-slate-50 min-h-screen text-slate-800">
+<body>
 
-    <a href="../index.html" class="home-btn">← 返回首页</a>
-
-    <!-- Header -->
-    <header class="bg-white shadow-sm sticky top-0 z-50">
-        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
-            <div>
-                <h1 class="text-xl font-bold text-slate-900"><i class="fas fa-stream text-blue-600 mr-2"></i>采购工作全流程
-                </h1>
-                <p class="text-xs text-slate-500 mt-1">共 15 个标准步骤</p>
+    <!-- Sticky Header -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="header-left">
+                <a href="../index.html" class="home-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5"></path>
+                        <path d="M12 19l-7-7 7-7"></path>
+                    </svg>
+                    <span>返回首页</span>
+                </a>
+                <span class="header-divider" aria-hidden="true"></span>
+                <div class="title-group">
+                    <div class="title-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <circle cx="4" cy="6" r="1.5" fill="currentColor"></circle>
+                            <circle cx="4" cy="12" r="1.5" fill="currentColor"></circle>
+                            <circle cx="4" cy="18" r="1.5" fill="currentColor"></circle>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="site-title">采购工作全流程</h1>
+                        <p class="site-subtitle">共 15 个标准步骤</p>
+                    </div>
+                </div>
             </div>
-            <!-- Legend -->
-            <div class="flex flex-col sm:flex-row gap-2 sm:gap-4 text-xs">
-                <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-blue-500 mr-1.5"></span>需求部门</div>
-                <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-orange-500 mr-1.5"></span>国资处</div>
-                <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-green-600 mr-1.5"></span>预算部门</div>
+
+            <!-- Interactive Legend -->
+            <div class="role-legend" role="group" aria-label="按责任部门高亮步骤">
+                <span class="legend-hint">点击高亮：</span>
+                <button type="button" class="role-pill" data-role="dept" aria-pressed="false" onclick="toggleRoleFilter('dept')">
+                    <span class="role-dot"></span>
+                    <span>需求部门</span>
+                    <span class="role-count">(8)</span>
+                </button>
+                <button type="button" class="role-pill" data-role="asset" aria-pressed="false" onclick="toggleRoleFilter('asset')">
+                    <span class="role-dot"></span>
+                    <span>国资处</span>
+                    <span class="role-count">(6)</span>
+                </button>
+                <button type="button" class="role-pill" data-role="budget" aria-pressed="false" onclick="toggleRoleFilter('budget')">
+                    <span class="role-dot"></span>
+                    <span>预算部门</span>
+                    <span class="role-count">(1)</span>
+                </button>
             </div>
         </div>
     </header>
 
     <!-- Timeline Container -->
-    <main class="max-w-4xl mx-auto px-4 py-12">
-        <div class="relative wrap overflow-hidden p-0 sm:p-10 h-full">
-
-            <!-- Center Vertical Line -->
-            <div class="border-2-2 absolute border-opacity-20 border-slate-400 h-full border left-4 sm:left-1/2"
-                style="border-radius: 1%;"></div>
+    <main class="main-container">
+        <div id="timeline" class="timeline">
+            <div class="timeline-spine" aria-hidden="true"></div>
 
             <!-- Step 01: 需求部门 -->
-            <div
-                class="mb-8 flex justify-between items-center w-full right-timeline group sm:flex-row flex-col sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-blue-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">01</span>
-                </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-blue-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">1天</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">提交需求论证申请</h3>
-                    <p class="text-sm text-slate-600 mb-1"><i class="fas fa-file-alt mr-1 text-slate-400"></i>
-                        关键文件：<span class="doc-link" onclick="openModal('RD.html', '项目需求书')">项目需求书</span></p>
-                    <p class="text-sm text-slate-600 mb-2"><i class="fas fa-book-open mr-1 text-slate-400"></i>
-                        参考文档：<span class="doc-link"
-                            onclick="openModal('ValidationChecklist.html', '采购需求论证项目清单')">采购需求论证项目清单</span></p>
-                    <p class="text-xs text-slate-400 bg-slate-50 p-2 rounded mb-3">依据需求书判定是否需要论证及论证方式。</p>
+            <article class="timeline-item is-right role-dept" data-role="dept">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">01</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">需求部门</span>
+                            <h3 class="step-title">提交需求论证申请</h3>
+                        </div>
+                        <span class="duration-badge">1天</span>
+                    </div>
+                    <p class="meta-line">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                        <span>关键文件：<span class="doc-link" onclick="openModal('RD.html', '项目需求书')">项目需求书</span></span>
+                    </p>
+                    <p class="meta-line">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                        <span>参考文档：<span class="doc-link" onclick="openModal('ValidationChecklist.html', '采购需求论证项目清单')">采购需求论证项目清单</span></span>
+                    </p>
+                    <p class="note-box">依据需求书判定是否需要论证及论证方式。</p>
 
                     <!-- 关键提示：中小微企业 -->
-                    <div
-                        class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-3 shadow-sm mt-3 transition-transform hover:-translate-y-0.5 duration-300">
-                        <div class="flex items-center gap-1.5 mb-2">
-                            <i class="fas fa-lightbulb text-amber-500"></i>
-                            <span class="text-sm font-bold text-amber-800">关键提示：预留中小企业份额</span>
+                    <div class="sme-tip">
+                        <div class="sme-tip-head">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path></svg>
+                            <span>关键提示：预留中小企业份额</span>
                         </div>
-                        <div class="text-[11px] text-amber-800 space-y-1.5">
-                            <p>• <strong>200万元以下货物/服务、400万元以下工程</strong>，适宜由中小企业提供的，<span
-                                    class="text-red-600 font-bold">应当全部预留；</span></p>
-                            <p>• <strong>200万元以上货物/服务、400万元以上工程</strong>，适宜由中小企业提供的，鼓励预留该部分采购项目预算总额的 <strong
-                                    class="bg-amber-200 px-1 rounded">40%以上</strong> 专门面向中小企业采购，其中预留给小微企业比例 <strong
-                                    class="bg-amber-200 px-1 rounded">不低于70%</strong>。</p>
+                        <div class="sme-tip-list">
+                            <p>• <strong>200万元以下货物/服务、400万元以下工程</strong>，适宜由中小企业提供的，<span class="sme-em-red">应当全部预留；</span></p>
+                            <p>• <strong>200万元以上货物/服务、400万元以上工程</strong>，适宜由中小企业提供的，鼓励预留该部分采购项目预算总额的 <strong class="sme-highlight">40%以上</strong> 专门面向中小企业采购，其中预留给小微企业比例 <strong class="sme-highlight">不低于70%</strong>。</p>
                         </div>
-                        <div
-                            class="mt-2 text-[11px] font-bold text-red-600 bg-white p-2 rounded border border-red-100 flex items-start gap-1.5">
-                            <i class="fas fa-exclamation-triangle mt-0.5 text-red-500"></i>
+                        <div class="sme-danger">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                             <span>尤其是200万元以上的货物和服务项目、400万元以上的工程项目，能面向小微的必须面向！</span>
                         </div>
-                        <div class="mt-2 text-right">
-                            <a href="https://www.gov.cn/gongbao/content/2012/content_2041870.htm" target="_blank"
-                                class="text-[11px] text-blue-600 hover:text-blue-800 underline transition-colors">
-                                <i class="fas fa-external-link-alt mr-1"></i>中小企业划型标准规定
+                        <div class="sme-link-row">
+                            <a href="https://www.gov.cn/gongbao/content/2012/content_2041870.htm" target="_blank" rel="noopener noreferrer" class="sme-ext-link">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                                <span>中小企业划型标准规定</span>
                             </a>
                         </div>
                     </div>
                 </div>
-            </div>
+            </article>
 
             <!-- Step 02: 国资处 -->
-            <div class="mb-8 flex justify-between flex-row-reverse items-center w-full left-timeline group sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-orange-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">02</span>
+            <article class="timeline-item is-left role-asset" data-role="asset">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">02</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">国资处</span>
+                            <h3 class="step-title">安排论证及费用计划</h3>
+                        </div>
+                        <span class="duration-badge">2-5天</span>
+                    </div>
+                    <p class="note-box">通常安排同类项目一起进行论证。</p>
                 </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-orange-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded">2-5天</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">安排论证及费用计划</h3>
-                    <p class="text-xs text-slate-400 bg-slate-50 p-2 rounded">通常安排同类项目一起进行论证。</p>
-                </div>
-            </div>
+            </article>
 
             <!-- Step 03: 需求部门 -->
-            <div
-                class="mb-8 flex justify-between items-center w-full right-timeline group sm:flex-row flex-col sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-blue-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">03</span>
-                </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-blue-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">3-7天</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">上会讨论</h3>
-                    <p class="text-sm text-slate-600 mb-2">需求部门报议题，国资处陪同。</p>
-                    <div class="flex flex-wrap gap-2 text-xs text-center mt-2">
-                        <div class="flex-1 whitespace-nowrap bg-indigo-50 text-indigo-700 p-1 rounded"> 20万元以上: 校长办公会</div>
-                        <div class="flex-none whitespace-nowrap bg-red-50 text-red-700 p-1 rounded"> 50万元以上: 党委会</div>
+            <article class="timeline-item is-right role-dept" data-role="dept">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">03</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">需求部门</span>
+                            <h3 class="step-title">上会讨论</h3>
+                        </div>
+                        <span class="duration-badge">3-7天</span>
+                    </div>
+                    <p class="meta-line"><span>需求部门报议题，国资处陪同。</span></p>
+                    <div class="chip-row">
+                        <div class="chip chip-indigo">20万元以上: 校长办公会</div>
+                        <div class="chip chip-red">50万元以上: 党委会</div>
                     </div>
                 </div>
-            </div>
+            </article>
 
             <!-- Step 04: 需求部门 -->
-            <div class="mb-8 flex justify-between flex-row-reverse items-center w-full left-timeline group sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-blue-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">04</span>
-                </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-blue-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">2-3天</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">提交用款审批</h3>
-                    <div class="space-y-1 text-sm text-slate-600 mb-2">
-                        <p><i class="fas fa-file-contract mr-1 text-slate-400"></i> <span class="doc-link"
-                                onclick="openModal('RD.html', '项目需求书')">项目需求书</span>、<span class="doc-link"
-                                onclick="openModal('PurchasePlan.html', '购置计划表')">购置计划表</span></p>
-                        <p><i class="fas fa-file-signature mr-1 text-slate-400"></i> <span class="doc-link"
-                                onclick="openModal('ResearchReport.html', '调研报告')">调研报告</span> <span
-                                class="text-red-500 text-xs">(需三方会签)</span></p>
-                        <p><i class="fas fa-images mr-1 text-slate-400"></i> 询价截图 (自采项目)</p>
+            <article class="timeline-item is-left role-dept" data-role="dept">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">04</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">需求部门</span>
+                            <h3 class="step-title">提交用款审批</h3>
+                        </div>
+                        <span class="duration-badge">2-3天</span>
                     </div>
+                    <p class="meta-line">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                        <span><span class="doc-link" onclick="openModal('RD.html', '项目需求书')">项目需求书</span>、<span class="doc-link" onclick="openModal('PurchasePlan.html', '购置计划表')">购置计划表</span></span>
+                    </p>
+                    <p class="meta-line">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                        <span><span class="doc-link" onclick="openModal('ResearchReport.html', '调研报告')">调研报告</span> <span class="inline-alert">(需三方会签)</span></span>
+                    </p>
+                    <p class="meta-line">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        <span>询价截图 (自采项目)</span>
+                    </p>
                 </div>
-            </div>
+            </article>
 
             <!-- Step 05: 需求部门 -->
-            <div
-                class="mb-8 flex justify-between items-center w-full right-timeline group sm:flex-row flex-col sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-blue-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">05</span>
+            <article class="timeline-item is-right role-dept" data-role="dept">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">05</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">需求部门</span>
+                            <h3 class="step-title">纪委办报备</h3>
+                        </div>
+                        <span class="duration-badge">1天</span>
+                    </div>
+                    <p class="note-box">对上会通过的项目进行线上流程报备。</p>
                 </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-blue-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">1天</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">纪委办报备</h3>
-                    <p class="text-xs text-slate-400 bg-slate-50 p-2 rounded">对上会通过的项目进行线上流程报备。</p>
-                </div>
-            </div>
+            </article>
 
             <!-- Step 06: 国资处 -->
-            <div class="mb-8 flex justify-between flex-row-reverse items-center w-full left-timeline group sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-orange-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">06</span>
+            <article class="timeline-item is-left role-asset" data-role="asset">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">06</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">国资处</span>
+                            <h3 class="step-title">签订委托代理协议</h3>
+                        </div>
+                        <span class="duration-badge">2-3天</span>
+                    </div>
+                    <p class="meta-line">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                        <span>委托代理协议书</span>
+                    </p>
+                    <p class="warn-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        <span>注意：机构需在1-3日内快递纸质资料到校。</span>
+                    </p>
                 </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-orange-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded">2-3天</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">签订委托代理协议</h3>
-                    <p class="text-sm text-slate-600 mb-2"><i class="fas fa-file-signature mr-1 text-slate-400"></i>
-                        委托代理协议书</p>
-                    <p class="text-xs text-amber-600 bg-amber-50 p-2 rounded border border-amber-100"><i
-                            class="fas fa-exclamation-circle mr-1"></i> 注意：机构需在1-3日内快递纸质资料到校。</p>
-                </div>
-            </div>
+            </article>
 
             <!-- Step 07: 需求部门 -->
-            <div
-                class="mb-8 flex justify-between items-center w-full right-timeline group sm:flex-row flex-col sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-blue-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">07</span>
+            <article class="timeline-item is-right role-dept" data-role="dept">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">07</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">需求部门</span>
+                            <h3 class="step-title">编制政采计划</h3>
+                        </div>
+                        <span class="duration-badge">2天</span>
+                    </div>
+                    <p class="meta-line"><span>内部编制工作</span></p>
                 </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-blue-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">2天</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">编制政采计划</h3>
-                    <p class="text-sm text-slate-500">内部编制工作</p>
-                </div>
-            </div>
+            </article>
 
             <!-- Step 08: 国资处 -->
-            <div class="mb-8 flex justify-between flex-row-reverse items-center w-full left-timeline group sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-orange-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">08</span>
+            <article class="timeline-item is-left role-asset" data-role="asset">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">08</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">国资处</span>
+                            <h3 class="step-title">上报政采计划</h3>
+                        </div>
+                        <span class="duration-badge">2天</span>
+                    </div>
+                    <p class="meta-line"><span>向主管部门上报</span></p>
                 </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-orange-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded">2天</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">上报政采计划</h3>
-                    <p class="text-sm text-slate-500">向主管部门上报</p>
-                </div>
-            </div>
+            </article>
 
             <!-- Step 09: 国资处 -->
-            <div
-                class="mb-8 flex justify-between items-center w-full right-timeline group sm:flex-row flex-col sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-orange-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">09</span>
+            <article class="timeline-item is-right role-asset" data-role="asset">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">09</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">国资处</span>
+                            <h3 class="step-title">招标文件制定及发公告</h3>
+                        </div>
+                        <span class="duration-badge">3-10天</span>
+                    </div>
+                    <p class="meta-line">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        <span>采购文件</span>
+                    </p>
+                    <p class="note-box">需求部门需确认文件，并手签<span class="doc-link" onclick="openModal('PurchaseConfirm.html', '采购项目确认书')">采购项目确认书</span>后方可发布。</p>
                 </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-orange-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded">3-10天</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">招标文件制定及发公告</h3>
-                    <p class="text-sm text-slate-600 mb-2"><i class="fas fa-file-pen mr-1 text-slate-400"></i> 采购文件</p>
-                    <p class="text-xs text-slate-400 bg-slate-50 p-2 rounded">需求部门需确认文件，并手签<span class="doc-link"
-                            onclick="openModal('PurchaseConfirm.html', '采购项目确认书')">采购项目确认书</span>后方可发布。</p>
-                </div>
-            </div>
+            </article>
 
             <!-- Step 10: 国资处 -->
-            <div class="mb-8 flex justify-between flex-row-reverse items-center w-full left-timeline group sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-orange-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">10</span>
-                </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-orange-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded">10-20天</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">公告期</h3>
-                    <p class="text-sm text-slate-600 mb-2">由签订协议的代理机构发布。</p>
-                    <div class="grid grid-cols-2 gap-2 text-xs text-center mt-2">
-                        <div class="bg-gray-100 text-gray-700 p-1 rounded">磋商: 10天</div>
-                        <div class="bg-gray-100 text-gray-700 p-1 rounded">公开招标: 20天</div>
+            <article class="timeline-item is-left role-asset" data-role="asset">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">10</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">国资处</span>
+                            <h3 class="step-title">公告期</h3>
+                        </div>
+                        <span class="duration-badge">10-20天</span>
+                    </div>
+                    <p class="meta-line"><span>由签订协议的代理机构发布。</span></p>
+                    <div class="chip-row">
+                        <div class="chip chip-slate">磋商: 10天</div>
+                        <div class="chip chip-slate">公开招标: 20天</div>
                     </div>
                 </div>
-            </div>
+            </article>
 
             <!-- Step 11: 国资处 -->
-            <div
-                class="mb-8 flex justify-between items-center w-full right-timeline group sm:flex-row flex-col sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-orange-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">11</span>
+            <article class="timeline-item is-right role-asset" data-role="asset">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">11</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">国资处</span>
+                            <h3 class="step-title">执行采购及中标公告</h3>
+                        </div>
+                        <span class="duration-badge">1天</span>
+                    </div>
+                    <p class="note-box">需求部门需要参与执行。</p>
                 </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-orange-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded">1天</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">执行采购及中标公告</h3>
-                    <p class="text-xs text-slate-400 bg-slate-50 p-2 rounded">需求部门需要参与执行。</p>
-                </div>
-            </div>
+            </article>
 
             <!-- Step 12: 需求部门 -->
-            <div class="mb-8 flex justify-between flex-row-reverse items-center w-full left-timeline group sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-blue-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">12</span>
-                </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-blue-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">30日内</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">签订采购合同</h3>
-                    <p class="text-sm text-slate-600 mb-2"><i class="fas fa-file-contract mr-1 text-slate-400"></i> 采购合同
+            <article class="timeline-item is-left role-dept" data-role="dept">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">12</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">需求部门</span>
+                            <h3 class="step-title">签订采购合同</h3>
+                        </div>
+                        <span class="duration-badge">30日内</span>
+                    </div>
+                    <p class="meta-line">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                        <span>采购合同</span>
                     </p>
-                    <button type="button"
-                        class="w-full mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-red-300 hover:bg-red-100"
-                        onclick="openModal('tip/ContractTip.html', '招标采购合同合规性检查提示')">
-                        <span class="flex items-start gap-2 text-xs leading-6 text-red-700">
-                            <i class="fas fa-exclamation-triangle mt-0.5 text-red-500"></i>
-                            <span>签订前请核对合同关键条款，点击查看《招标采购合同合规性检查提示》！</span>
-                        </span>
+                    <button type="button" class="contract-tip-btn" onclick="openModal('tip/ContractTip.html', '招标采购合同合规性检查提示')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        <span>签订前请核对合同关键条款，点击查看《招标采购合同合规性检查提示》！</span>
                     </button>
-                    <p class="text-xs text-amber-600 bg-amber-50 p-2 rounded border border-amber-100"><i
-                            class="fas fa-clock mr-1"></i> 时效：中标后30日内签订；政府采购项目合同签后1日内发国资处上传。</p>
+                    <p class="warn-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <span>时效：中标后30日内签订；政府采购项目合同签后1日内发国资处上传。</span>
+                    </p>
                 </div>
-            </div>
+            </article>
 
             <!-- Step 13: 需求部门 -->
-            <div
-                class="mb-8 flex justify-between items-center w-full right-timeline group sm:flex-row flex-col sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-blue-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">13</span>
+            <article class="timeline-item is-right role-dept" data-role="dept">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">13</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">需求部门</span>
+                            <h3 class="step-title">验收</h3>
+                        </div>
+                        <span class="duration-badge">按合同</span>
+                    </div>
+                    <p class="meta-line">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                        <span>关键文件：<a href="docx/5.%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A%E6%A8%A1%E7%89%88-2025.3.4%EF%BC%88%E5%B8%A6%E8%A1%A8%E6%A0%BC%E5%8F%B7%EF%BC%89.docx" download="5.验收报告模版-2025.3.4（带表格号）.docx" class="doc-link" title="点击下载验收报告模板（DOCX）">验收报告</a></span>
+                    </p>
+                    <p class="note-box">出验收报告后3日内发国资处以上传备案。</p>
                 </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-blue-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">按合同</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">验收</h3>
-                    <p class="text-sm text-slate-600 mb-2"><i class="fas fa-file-alt mr-1 text-slate-400"></i>
-                        关键文件：<a
-                            href="docx/5.%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A%E6%A8%A1%E7%89%88-2025.3.4%EF%BC%88%E5%B8%A6%E8%A1%A8%E6%A0%BC%E5%8F%B7%EF%BC%89.docx"
-                            download="5.验收报告模版-2025.3.4（带表格号）.docx" class="doc-link"
-                            title="点击下载验收报告模板（DOCX）">验收报告</a></p>
-                    <p class="text-xs text-slate-400 bg-slate-50 p-2 rounded">出验收报告后3日内发国资处以上传备案。</p>
-                </div>
-            </div>
+            </article>
 
             <!-- Step 14: 需求部门 -->
-            <div class="mb-8 flex justify-between flex-row-reverse items-center w-full left-timeline group sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-blue-500 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">14</span>
-                </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-blue-500 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">验收后</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">入库</h3>
-                    <p class="text-sm text-slate-600 mb-2"><i class="fas fa-warehouse mr-1 text-slate-400"></i> 资产入库登记
+            <article class="timeline-item is-left role-dept" data-role="dept">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">14</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">需求部门</span>
+                            <h3 class="step-title">入库</h3>
+                        </div>
+                        <span class="duration-badge">验收后</span>
+                    </div>
+                    <p class="meta-line">
+                        <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        <span>资产入库登记</span>
                     </p>
-                    <p class="text-xs text-slate-400 bg-slate-50 p-2 rounded">验收合格后办理资产入库手续，录入资产管理系统。</p>
+                    <p class="note-box">验收合格后办理资产入库手续，录入资产管理系统。</p>
                 </div>
-            </div>
+            </article>
 
             <!-- Step 15: 预算部门 -->
-            <div
-                class="mb-8 flex justify-between items-center w-full right-timeline group sm:flex-row flex-col sm:mb-8">
-                <div class="order-1 sm:w-5/12"></div>
-                <div
-                    class="z-20 flex items-center order-1 bg-green-600 shadow-xl w-8 h-8 rounded-full ml-0 sm:ml-0 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 justify-center">
-                    <span class="text-white font-bold text-xs">15</span>
+            <article class="timeline-item is-right role-budget" data-role="budget">
+                <div class="timeline-spacer"></div>
+                <div class="step-node">15</div>
+                <div class="step-card">
+                    <div class="card-top">
+                        <div class="card-title-wrap">
+                            <span class="role-tag">预算部门</span>
+                            <h3 class="step-title">付款</h3>
+                        </div>
+                        <span class="duration-badge">最终</span>
+                    </div>
+                    <p class="meta-line"><span>按合同条款执行付款。</span></p>
+                    <p class="end-tag">流程结束</p>
                 </div>
-                <div
-                    class="order-1 bg-white rounded-lg shadow-md w-full sm:w-5/12 px-6 py-4 ml-10 sm:ml-0 border-l-4 border-green-600 relative transition-transform hover:-translate-y-1 duration-300">
-                    <span
-                        class="absolute top-4 right-4 text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded">最终</span>
-                    <h3 class="mb-2 font-bold text-slate-800 text-lg">付款</h3>
-                    <p class="text-sm text-slate-600">按合同条款执行付款。</p>
-                    <p class="text-xs text-slate-400 mt-2">流程结束</p>
-                </div>
-            </div>
+            </article>
 
         </div>
     </main>
 
-    <footer class="text-center py-6 text-slate-400 text-sm">
+    <footer class="site-footer">
         <p>流程图基于用户口述与上传资料整理生成</p>
     </footer>
 
@@ -567,38 +1461,24 @@
         <div class="modal-container">
             <div class="modal-header">
                 <span class="modal-title" id="modalTitle">文档预览</span>
-                <div class="flex items-center gap-3">
-                    <a
-                        id="docxDownloadBtnGov"
-                        class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
-                        href="#"
-                        download
-                        onclick="showDownloadTip('DOCX')"
-                        style="display: none;">
-                        <i class="fas fa-file-word"></i>
+                <div class="modal-actions">
+                    <a id="docxDownloadBtnGov" class="modal-btn" href="#" download onclick="showDownloadTip('DOCX')" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9 15l3 3 3-3"></path></svg>
                         <span>≥50万 DOCX下载</span>
                     </a>
-                    <a
-                        id="docxDownloadBtn"
-                        class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
-                        href="#"
-                        download
-                        onclick="showDownloadTip('DOCX')"
-                        style="display: none;">
-                        <i class="fas fa-file-word"></i>
+                    <a id="docxDownloadBtn" class="modal-btn" href="#" download onclick="showDownloadTip('DOCX')" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9 15l3 3 3-3"></path></svg>
                         <span>DOCX下载</span>
                     </a>
-                    <button
-                        class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
-                        onclick="downloadPdf()">
-                        <i class="fas fa-file-pdf"></i>
+                    <button type="button" class="modal-btn" onclick="downloadPdf()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9 15l3 3 3-3"></path></svg>
                         <span>PDF下载</span>
                     </button>
-                    <button class="modal-close" onclick="closeModal()">✕</button>
+                    <button type="button" class="modal-close" onclick="closeModal()" aria-label="关闭弹窗">✕</button>
                 </div>
             </div>
             <div id="downloadTip" class="download-tip" aria-live="polite">
-                <i class="fas fa-circle-notch fa-spin download-tip-icon"></i>
+                <span class="download-spinner" aria-hidden="true"></span>
                 <div class="download-tip-content">
                     <div id="downloadTipText" class="download-tip-text">正在准备下载，请稍候...</div>
                     <div class="download-tip-track">
@@ -613,6 +1493,67 @@
     </div>
 
     <script>
+        /* Role Highlight Filter */
+        let activeRole = null;
+
+        function toggleRoleFilter(role) {
+            const timeline = document.getElementById('timeline');
+            const items = timeline.querySelectorAll('.timeline-item');
+            const pills = document.querySelectorAll('.role-pill');
+
+            activeRole = activeRole === role ? null : role;
+
+            pills.forEach(pill => {
+                const isActive = pill.dataset.role === activeRole;
+                pill.classList.toggle('active', isActive);
+                pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+
+            if (!activeRole) {
+                timeline.classList.remove('has-filter');
+                items.forEach(item => {
+                    item.classList.remove('is-dimmed', 'is-highlighted');
+                });
+                return;
+            }
+
+            timeline.classList.add('has-filter');
+            items.forEach(item => {
+                const match = item.dataset.role === activeRole;
+                item.classList.toggle('is-highlighted', match);
+                item.classList.toggle('is-dimmed', !match);
+            });
+        }
+
+        /* Smooth Scroll Reveal */
+        (function initScrollReveal() {
+            const items = document.querySelectorAll('.timeline-item');
+            if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.remove('reveal-pending');
+                        entry.target.classList.add('reveal-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, {
+                rootMargin: '0px 0px -40px 0px',
+                threshold: 0.08
+            });
+
+            items.forEach((item, index) => {
+                if (index >= 3) {
+                    item.classList.add('reveal-pending');
+                    observer.observe(item);
+                }
+            });
+        })();
+
+        /* Document Preview & Download Logic */
         const pdfMap = {
             'RD.html': '项目需求书.pdf',
             'ValidationChecklist.html': '采购需求论证项目清单.pdf',
@@ -767,7 +1708,7 @@
                 docxBtn.href = cachedDocx && cachedDocx.ready ? cachedDocx.objectUrl : getDocxPath(item.filename);
                 docxBtn.download = item.filename;
                 docxBtn.querySelector('span').textContent = item.label;
-                docxBtn.style.display = 'flex';
+                docxBtn.style.display = 'inline-flex';
                 warmUpDocx(item.filename);
             });
         }
